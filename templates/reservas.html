@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block conteudo %}
+<h2>Minhas reservas</h2>
+<form method="get">
+  <fieldset role="group">
+    <select name="usuario_id" aria-label="Usuário" required>
+      <option value="">Escolha o usuário…</option>
+      {% for u in usuarios %}<option value="{{ u[0] }}" {{ 'selected' if u[0]|string == usuario_id }}>{{ u[1] }} ({{ u[2]|lower }})</option>{% endfor %}
+    </select>
+    <button>Ver</button>
+  </fieldset>
+</form>
+{% if usuario_id %}
+<table>
+  <thead><tr><th>Nº</th><th>Sala</th><th>Quando</th><th>Pessoas</th><th>Motivo</th><th>Situação</th><th></th></tr></thead>
+  <tbody>
+  {% for r in linhas %}
+    <tr>
+      <td>#{{ r[0] }}</td><td>{{ r[1] }}</td>
+      <td>{{ r[2].strftime('%d/%m/%Y %H:%M') }}–{{ r[3].strftime('%H:%M') }}</td>
+      <td>{{ r[4] }}</td><td>{{ r[5] }}</td><td>{{ r[6]|lower }}</td>
+      <td>
+        {% if r[7] %}
+        <form method="post" action="{{ url_for('cancelar') }}">
+          <input type="hidden" name="reserva_id" value="{{ r[0] }}">
+          <input type="hidden" name="usuario_id" value="{{ usuario_id }}">
+          <button>Cancelar</button>
+        </form>
+        {% endif %}
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="7">Nenhuma reserva.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+<p><small>Mostrando as 50 mais recentes.</small></p>
+{% endif %}
+{% endblock %}

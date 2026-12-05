@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block conteudo %}
+<h2>Agenda da sala</h2>
+<form method="get">
+  <fieldset role="group">
+    <select name="sala_id" aria-label="Sala">
+      {% for s in salas %}<option value="{{ s[0] }}" {{ 'selected' if s[0]|string == sala_id }}>{{ s[1] }} ({{ s[3] }} lugares)</option>{% endfor %}
+    </select>
+    <input type="date" name="dia" value="{{ dia }}" aria-label="Dia" required>
+    <button>Ver</button>
+  </fieldset>
+</form>
+{% if linhas %}
+<table>
+  <thead><tr><th>Início</th><th>Fim</th><th>Responsável</th><th>Pessoas</th><th>Motivo</th><th>Nº</th></tr></thead>
+  <tbody>
+  {% for r in linhas %}
+    <tr><td>{{ r[0].strftime('%H:%M') }}</td><td>{{ r[1].strftime('%H:%M') }}</td><td>{{ r[2] }}</td><td>{{ r[3] }}</td><td>{{ r[4] }}</td><td>#{{ r[5] }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p>Nenhuma reserva ativa nesta sala neste dia.</p>
+{% endif %}
+{% endblock %}
