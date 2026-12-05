@@ -1,23 +1,31 @@
 {% extends "base.html" %}
 {% block conteudo %}
-<h2>Ocupação por sala no mês</h2>
-<form method="get">
-  <fieldset role="group">
-    <input type="month" name="mes" value="{{ mes }}" aria-label="Mês" required>
-    <button>Ver</button>
-  </fieldset>
-</form>
-<form method="post" action="{{ url_for('atualizar_relatorio') }}">
-  <input type="hidden" name="mes" value="{{ mes }}">
-  <button class="secondary">Recalcular (REFRESH da view materializada)</button>
-</form>
+<h1>Ocupação por sala</h1>
+<p class="sub">Percentual das horas de funcionamento (08h–22h) reservadas no mês.</p>
+
+<div class="cartao filtros">
+  <form method="get" class="filtros">
+    <label>Mês <input type="month" name="mes" value="{{ mes }}" required></label>
+    <button>Ver mês</button>
+  </form>
+  <form method="post" action="{{ url_for('atualizar_relatorio') }}">
+    <input type="hidden" name="mes" value="{{ mes }}">
+    <button class="leve" title="REFRESH da view materializada">Recalcular</button>
+  </form>
+</div>
+
 <table>
-  <thead><tr><th>Sala</th><th>Reservas</th><th>Horas reservadas</th><th>Ocupação (08h–22h)</th></tr></thead>
+  <thead><tr><th>Sala</th><th class="num">Reservas</th><th class="num">Horas</th><th>Ocupação</th></tr></thead>
   <tbody>
   {% for r in linhas %}
-    <tr><td>{{ r[0] }}</td><td>{{ r[1] }}</td><td>{{ r[2] }}</td><td>{{ r[3] }}%</td></tr>
+    <tr>
+      <td>{{ r[0] }}</td>
+      <td class="num">{{ r[1] }}</td>
+      <td class="num">{{ r[2] }}</td>
+      <td class="hora"><span class="barra-ocup"><span style="width: {{ [r[3], 100]|min }}%"></span></span>{{ r[3] }}%</td>
+    </tr>
   {% else %}
-    <tr><td colspan="4">Sem reservas neste mês.</td></tr>
+    <tr><td colspan="4" class="vazio">Sem reservas neste mês.</td></tr>
   {% endfor %}
   </tbody>
 </table>

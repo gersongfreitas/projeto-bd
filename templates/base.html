@@ -4,27 +4,22 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Reserva de Salas</title>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.classless.min.css">
-  <style>
-    .ok { color: #1e7e34; } .erro { color: #c62828; }
-    td form { margin: 0; } td button { padding: .2rem .6rem; margin: 0; }
-  </style>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
   <header>
-    <nav>
-      <ul><li><strong>Reserva de Salas</strong></li></ul>
-      <ul>
-        <li><a href="{{ url_for('agenda') }}">Agenda</a></li>
-        <li><a href="{{ url_for('reservar') }}">Reservar</a></li>
-        <li><a href="{{ url_for('reservas') }}">Minhas reservas</a></li>
-        <li><a href="{{ url_for('relatorio') }}">Ocupação</a></li>
-      </ul>
-    </nav>
+    <div class="barra">
+      <strong>Reserva de Salas</strong>
+      <nav>
+        {% for rota, nome in [('agenda', 'Agenda'), ('reservar', 'Reservar'), ('reservas', 'Minhas reservas'), ('relatorio', 'Ocupação')] %}
+          <a href="{{ url_for(rota) }}" class="{{ 'ativo' if request.endpoint == rota }}">{{ nome }}</a>
+        {% endfor %}
+      </nav>
+    </div>
   </header>
   <main>
     {% for cat, msg in get_flashed_messages(with_categories=true) %}
-      <p class="{{ cat }}" role="{{ 'alert' if cat == 'erro' else 'status' }}"><strong>{{ msg }}</strong></p>
+      <div class="aviso {{ cat }}" role="{{ 'alert' if cat == 'erro' else 'status' }}">{{ msg }}</div>
     {% endfor %}
     {% block conteudo %}{% endblock %}
   </main>

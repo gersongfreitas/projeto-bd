@@ -50,7 +50,7 @@ def agenda():
 
 @app.route("/reservar", methods=["GET", "POST"])
 def reservar():
-    f = request.form
+    f = request.form if request.method == "POST" else request.args  # GET pode vir pré-preenchido da agenda
     if request.method == "POST":
         try:
             # Valores vão como texto: quem converte e valida é o banco.

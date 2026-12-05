@@ -1,25 +1,35 @@
 {% extends "base.html" %}
 {% block conteudo %}
-<h2>Agenda da sala</h2>
-<form method="get">
-  <fieldset role="group">
-    <select name="sala_id" aria-label="Sala">
-      {% for s in salas %}<option value="{{ s[0] }}" {{ 'selected' if s[0]|string == sala_id }}>{{ s[1] }} ({{ s[3] }} lugares)</option>{% endfor %}
+<h1>Agenda</h1>
+<p class="sub">Reservas ativas de uma sala em um dia.</p>
+
+<form method="get" class="cartao filtros">
+  <label>Sala
+    <select name="sala_id">
+      {% for s in salas %}<option value="{{ s[0] }}" {{ 'selected' if s[0]|string == sala_id }}>{{ s[1] }}</option>{% endfor %}
     </select>
-    <input type="date" name="dia" value="{{ dia }}" aria-label="Dia" required>
-    <button>Ver</button>
-  </fieldset>
+  </label>
+  <label>Dia <input type="date" name="dia" value="{{ dia }}" required></label>
+  <button>Ver agenda</button>
+  <a class="botao leve" href="{{ url_for('reservar', sala_id=sala_id, dia=dia) }}">Reservar nesta sala</a>
 </form>
-{% if linhas %}
+
+{% for s in salas if s[0]|string == sala_id %}
+  <p class="info">{{ s[1] }} · {{ s[3] }} lugares · {{ s[4] }}</p>
+{% endfor %}
+
 <table>
-  <thead><tr><th>Início</th><th>Fim</th><th>Responsável</th><th>Pessoas</th><th>Motivo</th><th>Nº</th></tr></thead>
+  <thead><tr><th>Horário</th><th>Responsável</th><th>Motivo</th><th class="num">Pessoas</th><th class="num">Nº</th></tr></thead>
   <tbody>
   {% for r in linhas %}
-    <tr><td>{{ r[0].strftime('%H:%M') }}</td><td>{{ r[1].strftime('%H:%M') }}</td><td>{{ r[2] }}</td><td>{{ r[3] }}</td><td>{{ r[4] }}</td><td>#{{ r[5] }}</td></tr>
+    <tr>
+      <td class="hora">{{ r[0].strftime('%H:%M') }} – {{ r[1].strftime('%H:%M') }}</td>
+      <td>{{ r[2] }}</td><td>{{ r[4] }}</td>
+      <td class="num">{{ r[3] }}</td><td class="num">#{{ r[5] }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="5" class="vazio">Sala livre o dia todo.</td></tr>
   {% endfor %}
   </tbody>
 </table>
-{% else %}
-<p>Nenhuma reserva ativa nesta sala neste dia.</p>
-{% endif %}
 {% endblock %}

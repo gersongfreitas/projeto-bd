@@ -1,39 +1,45 @@
 {% extends "base.html" %}
 {% block conteudo %}
-<h2>Minhas reservas</h2>
-<form method="get">
-  <fieldset role="group">
-    <select name="usuario_id" aria-label="Usuário" required>
-      <option value="">Escolha o usuário…</option>
+<h1>Minhas reservas</h1>
+<p class="sub">Só é possível cancelar reservas ativas que ainda não começaram.</p>
+
+<form method="get" class="cartao filtros">
+  <label>Usuário
+    <select name="usuario_id" required>
+      <option value="">Escolha…</option>
       {% for u in usuarios %}<option value="{{ u[0] }}" {{ 'selected' if u[0]|string == usuario_id }}>{{ u[1] }} ({{ u[2]|lower }})</option>{% endfor %}
     </select>
-    <button>Ver</button>
-  </fieldset>
+  </label>
+  <button>Ver reservas</button>
 </form>
+
 {% if usuario_id %}
 <table>
-  <thead><tr><th>Nº</th><th>Sala</th><th>Quando</th><th>Pessoas</th><th>Motivo</th><th>Situação</th><th></th></tr></thead>
+  <thead><tr><th class="num">Nº</th><th>Sala</th><th>Quando</th><th>Motivo</th><th class="num">Pessoas</th><th>Situação</th><th></th></tr></thead>
   <tbody>
   {% for r in linhas %}
     <tr>
-      <td>#{{ r[0] }}</td><td>{{ r[1] }}</td>
-      <td>{{ r[2].strftime('%d/%m/%Y %H:%M') }}–{{ r[3].strftime('%H:%M') }}</td>
-      <td>{{ r[4] }}</td><td>{{ r[5] }}</td><td>{{ r[6]|lower }}</td>
-      <td>
+      <td class="num">#{{ r[0] }}</td>
+      <td>{{ r[1] }}</td>
+      <td class="hora">{{ r[2].strftime('%d/%m/%Y %H:%M') }} – {{ r[3].strftime('%H:%M') }}</td>
+      <td>{{ r[5] }}</td>
+      <td class="num">{{ r[4] }}</td>
+      <td><span class="selo {{ r[6]|lower }}">{{ r[6]|lower }}</span></td>
+      <td class="num">
         {% if r[7] %}
         <form method="post" action="{{ url_for('cancelar') }}">
           <input type="hidden" name="reserva_id" value="{{ r[0] }}">
           <input type="hidden" name="usuario_id" value="{{ usuario_id }}">
-          <button>Cancelar</button>
+          <button class="perigo">Cancelar</button>
         </form>
         {% endif %}
       </td>
     </tr>
   {% else %}
-    <tr><td colspan="7">Nenhuma reserva.</td></tr>
+    <tr><td colspan="7" class="vazio">Nenhuma reserva.</td></tr>
   {% endfor %}
   </tbody>
 </table>
-<p><small>Mostrando as 50 mais recentes.</small></p>
+<p class="nota">Mostrando as 50 mais recentes.</p>
 {% endif %}
 {% endblock %}

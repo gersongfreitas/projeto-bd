@@ -1,24 +1,29 @@
 {% extends "base.html" %}
 {% block conteudo %}
-<h2>Nova reserva</h2>
-<form method="post">
-  <label>Usuário
-    <select name="usuario_id" required>
-      {% for u in usuarios %}<option value="{{ u[0] }}" {{ 'selected' if u[0]|string == f.usuario_id }}>{{ u[1] }} ({{ u[2]|lower }})</option>{% endfor %}
-    </select>
-  </label>
-  <label>Sala
-    <select name="sala_id" required>
-      {% for s in salas %}<option value="{{ s[0] }}" {{ 'selected' if s[0]|string == f.sala_id }}>{{ s[1] }} · {{ s[3] }} lugares · {{ s[4] }}</option>{% endfor %}
-    </select>
-  </label>
-  <div class="grid">
+<h1>Nova reserva</h1>
+<p class="sub">Conflito de horário, capacidade, duração e limite por usuário são verificados pelo banco.</p>
+
+<form method="post" class="cartao">
+  <div class="campos">
+    <label class="largo">Usuário
+      <select name="usuario_id" required>
+        {% for u in usuarios %}<option value="{{ u[0] }}" {{ 'selected' if u[0]|string == f.usuario_id }}>{{ u[1] }} ({{ u[2]|lower }})</option>{% endfor %}
+      </select>
+    </label>
+    <label class="largo">Sala
+      <select name="sala_id" required>
+        {% for s in salas %}<option value="{{ s[0] }}" {{ 'selected' if s[0]|string == f.sala_id }}>{{ s[1] }} · {{ s[3] }} lugares</option>{% endfor %}
+      </select>
+    </label>
     <label>Dia <input type="date" name="dia" value="{{ f.dia }}" required></label>
     <label>Início <input type="time" name="inicio" value="{{ f.inicio }}" required></label>
     <label>Fim <input type="time" name="fim" value="{{ f.fim }}" required></label>
     <label>Participantes <input type="number" name="participantes" value="{{ f.participantes or 1 }}" required></label>
+    <label class="inteiro">Motivo <input name="motivo" value="{{ f.motivo }}" maxlength="200" placeholder="Ex.: aula de Banco de Dados" required></label>
   </div>
-  <label>Motivo <input name="motivo" value="{{ f.motivo }}" maxlength="200" required></label>
-  <button>Reservar</button>
+  <div class="acoes">
+    <button>Reservar</button>
+    <a class="botao leve" href="{{ url_for('agenda', sala_id=f.sala_id, dia=f.dia) if f.sala_id else url_for('agenda') }}">Voltar</a>
+  </div>
 </form>
 {% endblock %}
